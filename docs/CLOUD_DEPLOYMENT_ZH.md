@@ -1,29 +1,32 @@
-# 平台A完整演示版云部署
+# 平台A V0.8 云部署
 
-部署版本为 releases/v051-platform-a，保留九模块、参数编译和 SciPy/HiGHS 四节点真实求解。本机启动脚本继续使用 serve_demo.py。
+当前发布目录为 `releases/v08-dynamic-modeling-905`。提供905节点动态建模、草稿审核与应用、局部修改、模型导出和历史案例。
 
 ## GitHub 与 Render
 
-1. 在 GitHub 创建公开仓库 dali-grid-platform，将经过筛选的项目文件提交。不要上传 .env、密钥、浏览器测试目录或历史参考材料。
-2. 登录 Render，连接该 GitHub 仓库，选择 New → Blueprint，使用根目录 render.yaml 创建免费 Web Service。
-3. 构建安装 requirements.txt，启动 serve_cloud.py。网页入口由后端直接提供，不使用根目录本机启动提示页。
-4. 服务状态变为 Live 后，打开 Render 分配的 HTTPS 网址。
-5. 按当前用户要求，默认无需密码，任何获得链接的人都能访问。以后若需要密码，可在 Environment 设置 DALI_ACCESS_PASSWORD，用户名为 demo。不要提交密码或写入网页。
+- 公开仓库：https://github.com/zxcgzx/dali-grid-platform
+- 公开网站：https://dali-grid-platform.onrender.com/
+- 免费 Python Web Service，配置见根目录 `render.yaml`。
+- 构建：`pip install -r requirements.txt`。
+- 启动：`python releases/v08-dynamic-modeling-905/serve_cloud.py`。
+- 健康检查：`/healthz`，版本应为 `0.8.0-dynamic-905`。
 
-## 模型 API
+更新现有服务时，同时核对 Render 控制台的启动命令；更改 YAML 不一定会修改既有服务设置。部署 main 最新提交，等待 Live，再检查网站。
+Render 自动提供域名与端口。其他平台需设置 HTTPS 来源 `DALI_PUBLIC_URL` 和 `PORT`。网站凭链接访问。
 
-页面和四节点真实求解不需要 LLM API。真实自然语言解析需访客填写自己的模型地址、模型名和密钥，服务商可能另外收费。
+## API 与数据
 
-网关模式需在 Render 环境变量 DALI_API_ALLOWED_HOSTS 中填写实际 API 主机名，用英文逗号分隔，不带协议和路径。默认为空，网关不向任何上游转发。云端只允许公开 HTTPS API；不允许内网地址。不要设置 DALI_PRIMARY_API_KEY 等共享模型密钥。
+本地规则模式无需API。模型API和独立求解器需另行配置，外部服务可能收费。网关只允许 `DALI_API_ALLOWED_HOSTS` 中的公开 HTTPS 主机（英文逗号分隔）；默认留空，不转发请求。访客使用自己的密钥，不配置共享服务端密钥。
+原始工程 `data/source/` 与压缩包只保留本机，不提交公开仓库。运行数据及历史结果随版本部署。历史案例不是本次重新求解的结果；网页服务器不直接执行优化求解。
 
-## 使用限制
+免费实例有休眠、资源和用量限制，适合小范围演示。模型构建检查同一时间仅允许一个请求，忙时稍后重试。服务重启后请刷新页面更新会话令牌。工作内容通过浏览器保存或导出，不提供云端持久化用户数据库。
 
-免费套餐的休眠、用量和资源限制以 Render 当时的官方说明为准。适合小范围演示，不承诺20人同时求解；现有求解锁仅允许一个求解任务，忙时其他访客稍后重试。站点重启会刷新会话令牌，刷新页面后重试。
+## 本地回归验证
 
-没有服务端持久化用户数据库或云端文件存储。浏览器本地保存的数据不会自动跨用户共享。当前真实求解仅限四节点无损运输网络示例；其他求解器和业务算法仍需接入。
+```sh
+python releases/v08-dynamic-modeling-905/tests/test_engine.py
+python -m unittest discover -s releases/v08-dynamic-modeling-905/tests -p test_dynamic_modeling.py -v
+node --test releases/v08-dynamic-modeling-905/tests/test_dynamic_modeling.mjs
+```
 
-## 本地验证
-
-python -m unittest discover -s tests -p test_cloud_deployment.py
-
-测试覆盖访问密码、云端来源校验、静态资源、模型 API 主机限制、参数编译和真实求解。
+Windows 前端测试可设置 `PYTHON=python` 和 `PYTHONUTF8=1`。引擎回归中的原始包完整性检查需要本机保留 `data/source/`。

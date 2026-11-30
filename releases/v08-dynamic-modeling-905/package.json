@@ -1,0 +1,9 @@
+{
+  "name": "operation-mode-platform-a",
+  "private": true,
+  "version": "0.8.0",
+  "description": "905-node operation-mode modeling workspace",
+  "scripts": {
+    "dev": "python3 tools/preview_server.py"
+  }
+}
